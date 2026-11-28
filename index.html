@@ -872,9 +872,17 @@ class Game {
         for (const enemy of this.enemies) {
             enemy.update(dt, this.player, this.echoes);
 
-            // Check collision with player
-            if (distance(enemy, this.player) < enemy.size + this.player.size / 2) {
-                this.player.takeDamage(enemy.damage * dt * 3, this);
+            // Check collision with player - push player away and deal fixed damage
+            const dist = distance(enemy, this.player);
+            if (dist < enemy.size + this.player.size / 2) {
+                // Push player away from enemy
+                const pushAngle = angleBetween(enemy, this.player);
+                const overlap = (enemy.size + this.player.size / 2) - dist;
+                this.player.x += Math.cos(pushAngle) * overlap * 0.5;
+                this.player.y += Math.sin(pushAngle) * overlap * 0.5;
+                
+                // Deal fixed damage (not per-frame)
+                this.player.takeDamage(enemy.damage * dt * 2, this);
             }
         }
 
